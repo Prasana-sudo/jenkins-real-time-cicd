@@ -2,18 +2,22 @@
 pipeline {
     agent any
 
-    stages {
+    tools {
+        maven 'Maven'
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 echo 'Checking out source code'
+                checkout scm
             }
         }
 
         stage('Build') {
             steps {
                 echo 'Building Java application'
-                bat 'mvn clean package -DskipTests'
+                bat 'mvn clean compile'
             }
         }
 
@@ -24,25 +28,26 @@ pipeline {
             }
         }
 
+        stage('Package') {
+            steps {
+                echo 'Packaging application'
+                bat 'mvn package'
+            }
+        }
+
         stage('Deploy') {
             steps {
-                echo 'Deploying application'
-
-                bat '''
-                    if not exist deployment-output mkdir deployment-output
-                    copy target\\jenkins-cicd-app-1.0.jar deployment-output\\
-                '''
+                echo 'Deployment practice completed'
             }
         }
     }
 
     post {
         success {
-            echo 'CI/CD Pipeline completed successfully!'
+            echo 'Pipeline completed successfully!'
         }
-
         failure {
-            echo 'CI/CD Pipeline failed!'
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
